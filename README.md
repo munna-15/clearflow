@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ClearFlow Plumbing: website template
 
-## Getting Started
+A five-page plumbing business website built with Next.js (App Router), React,
+TypeScript and Tailwind CSS, ready to deploy on Cloudflare Workers through
+OpenNext. It ships as a fictional demo brand and is designed to be re-branded
+for a real client in about 30 minutes.
 
-First, run the development server:
+Pages: Home, Services, About, Reviews & Projects, Contact & Free Quote.
+
+## Quick start
+
+Requires Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local development server |
+| `npm run check` | Typecheck, lint and production build in one go |
+| `npm run brand:check` | Lists leftover demo content (brand name, city, sample phone, demo wording) |
+| `npm run brand:check -- --strict` | Same, but fails if anything is found (use before launch) |
+| `npm run preview` | Build and run locally on the Cloudflare Workers runtime |
+| `npm run deploy` | Build and deploy to Cloudflare (needs `npx wrangler login` once) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things live
 
-## Learn More
+```
+src/config/brand.ts        Name, phone, email, address, hours, colors, demo mode
+src/config/site.ts         Navigation and the services list
+src/config/images.ts       Every photo path and its alt text
+src/config/area-map.ts     Service area names, ZIP codes and the dot map
+src/config/services.ts     Services page content
+src/config/home.ts         Homepage copy: service details, FAQ, feedback
+src/config/projects.ts     Sample projects and feedback wall
+src/config/before-after.ts Before/after comparisons
+src/config/about.ts        About page content
+src/components/            Page sections, grouped by page
+src/app/                   Routes, API route, OG images, sitemap, robots
+src/lib/                   Form validation and the OG image builder
+public/images/             Photos (see src/config/images.ts for exact names)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Re-branding for a client
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Follow `docs/CLIENT-CUSTOMIZATION.md`. In short: edit `brand.ts`, drop in the
+client's photos, update the services and service area, run
+`npm run brand:check` and fix every line it reports, then deploy.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo mode
 
-## Deploy on Vercel
+This project starts as an honest demo: sample reviews, sample projects and a
+fictional business, each labeled as such. The quote form validates input but
+does not send it anywhere. Search engines are blocked until
+`NEXT_PUBLIC_ALLOW_INDEXING=true`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Do not launch for a real business until you have replaced every demo label,
+sample review, sample project and placeholder detail with verified information.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Quote form
+
+`POST /api/quote` validates the request on the server and returns a demo
+reference. To receive real leads, replace the block marked
+`REAL DELIVERY GOES HERE` in `src/app/api/quote/route.ts` (for example send an
+email through an email API, or write to a CRM) and add bot protection such as
+Cloudflare Turnstile. The honeypot field stays in place.
+
+## Deploy
+
+See `docs/DEPLOY-CLOUDFLARE.md`.
